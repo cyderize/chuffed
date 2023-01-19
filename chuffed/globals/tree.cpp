@@ -16,13 +16,6 @@ using namespace std;
 
 
 #define MIN(a,b) (a<b? a:b)
-struct partialExpl{
-    edge_id bridge;
-    node_id cause1;
-    node_id cause2;
-    partialExpl():cause2(-1){}
-};
-
 
 /**
  * Detect that whe cannot reach some otehr node from 'node'
@@ -116,8 +109,8 @@ int TreePropagator::articulations(int n, bool reachable[], int& count) {
 
 
     std::vector< std::pair<edge_id, node_id> > tmpExpl;
-    std::vector< struct partialExpl> bridgeExpl;
-    std::vector< struct partialExpl> articuExpl;
+    std::vector< partialExpl> bridgeExpl;
+    std::vector< partialExpl> articuExpl;
 
     _findAndBuildBridges(n,count,s,depth,low,reachable,parent,hits,
                          tmpExpl,bridgeExpl,articuExpl);
@@ -132,7 +125,7 @@ int TreePropagator::articulations(int n, bool reachable[], int& count) {
     if (bridgeExpl.size() > 0) {
 
         
-        std::vector<struct partialExpl >::iterator it;
+        std::vector< partialExpl >::iterator it;
         for (it = bridgeExpl.begin(); it != bridgeExpl.end(); it++){
             Clause* r = NULL;
             int cause1 = it->cause1;
@@ -353,8 +346,8 @@ void TreePropagator::_findAndBuildBridges(int u, int& count, std::stack<edge_id>
                                           int parent[], 
                                           std::stack<node_id>& hits,
                                           std::vector< std::pair<edge_id, node_id> >& semiExpl,
-                                          std::vector< struct partialExpl>& bridgeExpl,
-                                          std::vector< struct partialExpl>& articuExpl) {
+                                          std::vector< partialExpl>& bridgeExpl,
+                                          std::vector< partialExpl>& articuExpl) {
     visited[u] = true;
     count++;
     depth[u] = count;
@@ -427,7 +420,7 @@ void TreePropagator::_findAndBuildBridges(int u, int& count, std::stack<edge_id>
         }
         for (unsigned int i = 0; i < semiExpl.size(); i++) {
             
-            struct partialExpl pE;
+            partialExpl pE;
             pE.bridge = semiExpl[i].first;
             pE.cause1 = semiExpl[i].second;
             pE.cause2 = u;
@@ -618,7 +611,7 @@ bool TreePropagator::propagate() {
 
 
 //Walks only on fixed edges == 1
-void TreePropagator::getCC(int node, bool visited[], struct CC* cc) {
+void TreePropagator::getCC(int node, bool visited[], CC* cc) {
     visited[node] = true;        
     cc->count++;
     cc->nodesIds.push_back(node);

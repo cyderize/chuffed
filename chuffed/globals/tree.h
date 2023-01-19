@@ -18,6 +18,12 @@ typedef int edge_id;
 typedef int node_id;
 
 
+struct partialExpl {
+    edge_id bridge;
+    node_id cause1;
+    node_id cause2;
+    partialExpl():cause2(-1){}
+};
 
 class TreePropagator : public GraphPropagator{
 public:
@@ -59,8 +65,8 @@ protected:
                               int parent[], 
                               std::stack<node_id>& hits, 
                               std::vector< std::pair<edge_id, node_id> >& semiExpl,
-                              std::vector< struct partialExpl>& bridgeExpl,
-                              std::vector< struct partialExpl>& articuExpl);
+                              std::vector< partialExpl >& bridgeExpl,
+                              std::vector< partialExpl >& articuExpl);
 
     int articulations(int n, bool visited[], int& count);
     bool reachable(int n, bool blue[], bool doDFS = false);
@@ -70,7 +76,7 @@ protected:
     int newNodeCompleteCheckup_Count;
     bool newNodeCompleteCheckup;
 
-    //std::vector<struct CC> keys;
+    //std::vector<CC> keys;
 
 public:
     TreePropagator(vec<BoolView>& _vs, vec<BoolView>& _es, 
@@ -81,8 +87,8 @@ public:
     virtual void clearPropState();
 
     //Walks only on fixed edges == 1
-    void getCC(int node, bool visited[], struct CC* cc);
-    void getAvailableCC(int node, bool visited[], struct CC* cc);
+    void getCC(int node, bool visited[], CC* cc);
+    void getAvailableCC(int node, bool visited[], CC* cc);
     virtual bool propagateNewNode(int node);
     virtual bool propagateRemNode(int node);
     virtual bool propagateNewEdge(int edge);
