@@ -300,8 +300,7 @@ std::vector<int> RerootedUnionFind<T>::connectionsFromTo(int u, int v) const {
     int i = v;//(uinfo.lengthUntilRoot > vinfo.lengthUntilRoot) ? u : v;
     int limit = (i==u) ? v : u;
       
-    int seen[size];
-    std::memset(seen, -1, size*sizeof(int));
+    std::vector<int> seen(size, -1);
     while (i != limit && i != parents[i]) { //We stop at the root
         path.push_back(i);
         seen[i] = path.size() -1;
