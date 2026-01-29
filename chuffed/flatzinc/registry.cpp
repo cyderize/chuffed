@@ -26,6 +26,7 @@
 #include "chuffed/core/sat.h"
 #include "chuffed/flatzinc/ast.h"
 #include "chuffed/flatzinc/flatzinc.h"
+#include "chuffed/globals/blackbox.h"
 #include "chuffed/globals/globals.h"
 #include "chuffed/globals/mddglobals.h"
 #include "chuffed/ldsb/ldsb.h"
@@ -1834,6 +1835,79 @@ void p_bounded_path_new(const ConExpr& ce, AST::Node* /*ann*/) {
 	bounded_path(s, t, vs, es, in, ou, en, ws, w);
 }
 
+void p_blackbox(const ConExpr& ce, AST::Node* ann) {
+	if (ce[1]->getArray()->a.size() > 0 || ce[1]->getArray()->a.size() > 0) {
+		throw std::string("p_blackbox: blackbox functions with floating point input/output are not supported.");
+	}
+	vec<IntVar*> iv0;
+	arg2intvarargs(iv0, ce[0]);
+	vec<IntVar*> iv1;
+	arg2intvarargs(iv1, ce[2]);
+
+	std::string mode;
+  std::string instantiation;
+  if (ann->hasCall("blackbox_dll")) {
+    AST::Call* c = ann->getCall("blackbox_dll");
+    mode = "dll";
+    instantiation = c->args[0].getString();
+  } else if (ann->hasCall("blackbox_exec")) {
+    AST::Call* c = ann->getCall("blackbox_exec");
+    mode = "exec";
+    instantiation = c->args[0].getString();
+  } else {
+      throw std::string("p_blackbox: blackbox constraint is missing a valid annotation specifying execution method.");
+  }
+
+  blackbox(iv0, iv1, mode, instantiation);
+}
+
+void p_blackbox_bounds(const ConExpr& ce, AST::Node* ann) {
+	if (ce[1]->getArray()->a.size() > 0) {
+		throw std::string("p_blackbox_bounds: blackbox functions with floating point input/output are not supported.");
+	}
+	vec<IntVar*> iv0;
+	arg2intvarargs(iv0, ce[0]);
+
+	vec<int> r;
+	arg2intargs(r, ce[2]);
+
+	std::vector<std::vector<std::pair<int, BB_Bounds>>> r_trans;
+	int i = 0;
+	while (i < r.size()) {
+		int len = r[i];
+		++i;
+		std::vector<std::pair<int, BB_Bounds>> part;
+		for (int j = 0; j < len; ++j) {
+			int var = r[i]-1;
+			++i;
+			BB_Bounds b = static_cast<BB_Bounds>(r[i]);
+			++i;
+			part.push_back({var, b});
+		}
+		r_trans.push_back(part);
+	}
+
+	if (iv0.size() * 2 != r_trans.size()) {
+		throw std::string("p_blackbox_bounds: expected " + std::to_string(iv0.size() * 2) + " reason descriptions for the bounds of " + std::to_string(iv0.size())  + " decision variables, but found " + std::to_string(r_trans.size()) + ".");
+	}
+
+	std::string mode;
+  std::string instantiation;
+  if (ann->hasCall("blackbox_dll")) {
+    AST::Call* c = ann->getCall("blackbox_dll");
+    mode = "dll";
+    instantiation = c->args[0].getString();
+  } else if (ann->hasCall("blackbox_exec")) {
+    AST::Call* c = ann->getCall("blackbox_exec");
+    mode = "exec";
+    instantiation = c->args[0].getString();
+  } else {
+      throw std::string("p_blackbox: blackbox constraint is missing a valid annotation specifying execution method.");
+  }
+
+  blackbox_bounds(iv0, r_trans, mode, instantiation);
+}
+
 class IntPoster {
 public:
 	IntPoster() {
@@ -1986,6 +2060,9 @@ public:
 		registry().add("chuffed_dpath", &p_path_new);
 		registry().add("chuffed_dag", &p_dag_new);
 		registry().add("chuffed_bounded_dpath", &p_bounded_path_new);
+
+		registry().add("chuffed_blackbox", &p_blackbox);
+		registry().add("chuffed_blackbox_bounds", &p_blackbox_bounds);
 	}
 };
 IntPoster _int_poster;

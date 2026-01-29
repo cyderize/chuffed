@@ -85,6 +85,7 @@ add_library(chuffed
   chuffed/vars/bool-view.cpp
   chuffed/vars/int-var-ll.cpp
   chuffed/ldsb/ldsb.cpp
+  chuffed/globals/blackbox.cpp
   chuffed/globals/subcircuit.cpp
   chuffed/globals/mddglobals.cpp
   chuffed/globals/sym-break.cpp

@@ -3,8 +3,10 @@
 
 #include "chuffed/core/propagator.h"
 #include "chuffed/primitives/primitives.h"
+#include "chuffed/globals/blackbox.h"
 
 #include <list>
+#include <string>
 
 //-----
 // Directives
@@ -27,6 +29,11 @@ void all_different(vec<IntVar*>& x, ConLevel cl = CL_DEF);
 void all_different_offset(vec<int>& a, vec<IntVar*>& x, ConLevel cl = CL_DEF);
 void all_different_imp(const BoolView& b, vec<IntVar*>& x, ConLevel cl = CL_DEF);
 void inverse(vec<IntVar*>& x, vec<IntVar*>& y, int o1 = 0, int o2 = 0, ConLevel cl = CL_DEF);
+
+// blackbox.c
+
+void blackbox(vec<IntVar*>& int_in, vec<IntVar*>& int_out, const std::string &mode, const std::string &instantiation);
+void blackbox_bounds(vec<IntVar*>& ivar, std::vector<std::vector<std::pair<int, BB_Bounds>>> reason, const std::string &mode, const std::string &instantiation);
 
 // circuit.c
 
