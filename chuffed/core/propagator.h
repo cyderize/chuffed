@@ -150,7 +150,6 @@ static inline Clause* Reason_new(std::vector<Lit> ps) {
 		if ((var).op##NotR(v) && !(var).op(v, Reason(prop_id, index))) return false; \
 	} while (0)
 
-#include "chuffed/globals/globals.h"
 #include "chuffed/primitives/primitives.h"
 #include "chuffed/vars/bool-view.h"
 #include "chuffed/vars/int-var.h"

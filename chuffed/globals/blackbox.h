@@ -5,6 +5,9 @@
 #include <string>
 
 #ifdef _WIN32
+#ifdef HAS_PROFILER
+#include <winsock2.h>
+#endif
 #define NOMINMAX // Ensure the words min/max remain available
 #include <Windows.h>
 #else

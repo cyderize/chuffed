@@ -3,6 +3,7 @@
 #include "chuffed/core/propagator.h"
 #include "chuffed/core/sat-types.h"
 #include "chuffed/core/sat.h"
+#include "chuffed/globals/globals.h"
 #include "chuffed/primitives/primitives.h"
 #include "chuffed/support/misc.h"
 #include "chuffed/support/vec.h"

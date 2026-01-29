@@ -8,6 +8,7 @@
 #include "chuffed/vars/bool-view.h"
 #include "chuffed/vars/int-var.h"
 #include "chuffed/vars/vars.h"
+#include "chuffed/globals/globals.h"
 
 #include <algorithm>
 #include <cassert>

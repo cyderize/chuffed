@@ -110,7 +110,7 @@ BlackBoxExec::BlackBoxExec(const std::string &program) {
   std::string prog = program;
   BOOL processStarted =
       CreateProcessA(nullptr,
-                     prog.data(),  // command line
+                     &prog[0],  // command line
                      nullptr,      // process security attributes
                      nullptr,      // primary thread security attributes
                      TRUE,         // handles are inherited
@@ -121,7 +121,7 @@ BlackBoxExec::BlackBoxExec(const std::string &program) {
                      &piProcInfo); // receives PROCESS_INFORMATION
 
   if (!processStarted) {
-    throw Error("BlackBoxExec", "Unable to start program `" + program + "'");
+    throw std::string("BlackBoxExec: Unable to start program `" + program + "'");
   }
 
   CloseHandle(piProcInfo.hThread);
@@ -199,12 +199,10 @@ void BlackBoxExec::run(const std::vector<int> &int_in,
     DWORD count = 0;
     BOOL success = ReadFile(pipe_receive, c, sizeof(c) - 1, &count, NULL);
     if (!success) {
-      throw Error(
-          "BlackBoxExec",
-          "Reading blackbox process output from pipe resulted did not succeed");
+      throw std::string(
+          "BlackBoxExec: Reading blackbox process output from pipe resulted did not succeed");
     } else if (count == 0) {
-      throw Error("BlackBoxExec",
-                  "Blackbox process provided an incomplete response");
+      throw std::string("BlackBoxExec: Blackbox process provided an incomplete response");
     }
     assert(count == 1);
     oss << c[0];
